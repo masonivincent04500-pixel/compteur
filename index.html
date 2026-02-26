@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<title>Compteur Live</title>
+<style>
+body {
+  margin: 0;
+  background: linear-gradient(135deg, #1e3c72, #2a5298);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 100vh;
+  font-family: Arial, sans-serif;
+  color: white;
+  flex-direction: column;
+}
+
+#compteur {
+  font-size: 120px;
+  font-weight: bold;
+  margin: 20px;
+}
+
+button {
+  font-size: 30px;
+  padding: 15px 40px;
+  margin: 10px;
+  border: none;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: 0.2s;
+}
+
+.plus { background-color: #27ae60; color: white; }
+.moins { background-color: #e74c3c; color: white; }
+
+button:hover {
+  transform: scale(1.05);
+}
+</style>
+</head>
+<body>
+
+<div id="compteur">0</div>
+<div>
+  <button class="moins" onclick="modifier(-1)">-</button>
+  <button class="plus" onclick="modifier(1)">+</button>
+</div>
+
+<script>
+const namespace = "compteur-unique-987654321";
+const key = "valeur";
+
+async function charger() {
+  const res = await fetch(`https://api.countapi.xyz/get/${namespace}/${key}`);
+  const data = await res.json();
+  document.getElementById("compteur").innerText = data.value || 0;
+}
+
+async function modifier(val) {
+  const res = await fetch(`https://api.countapi.xyz/update/${namespace}/${key}?amount=${val}`);
+  const data = await res.json();
+  document.getElementById("compteur").innerText = data.value;
+}
+
+charger();
+</script>
+
+</body>
+</html>
