@@ -19,48 +19,40 @@ body {
   font-size: 150px;
   font-weight: bold;
   cursor: pointer;
-  transition: 0.2s;
-}
-
-#compteur:hover {
-  transform: scale(1.05);
 }
 </style>
 </head>
 <body>
 
-<div id="compteur" onclick="modifier()">0</div>
+<div id="compteur">0</div>
 
 <script>
-const namespace = "compteur-unique-987654321";
+const namespace = "compteur" + Math.floor(Math.random()*1000000000);
 const key = "valeur";
+
+async function initialiser() {
+  await fetch(`https://api.countapi.xyz/create?namespace=${namespace}&key=${key}&value=0`);
+  charger();
+}
 
 async function charger() {
   const res = await fetch(`https://api.countapi.xyz/get/${namespace}/${key}`);
   const data = await res.json();
-  document.getElementById("compteur").innerText = data.value || 0;
+  document.getElementById("compteur").innerText = data.value;
 }
 
 async function modifier() {
-  const nouvelleValeur = prompt("Entrer la nouvelle valeur du compteur :");
+  const nouvelleValeur = prompt("Nouvelle valeur :");
   if (nouvelleValeur !== null && !isNaN(nouvelleValeur)) {
-    const currentRes = await fetch(`https://api.countapi.xyz/get/${namespace}/${key}`);
-    const currentData = await currentRes.json();
-    const difference = nouvelleValeur - (currentData.value || 0);
-
-    const res = await fetch(`https://api.countapi.xyz/update/${namespace}/${key}?amount=${difference}`);
-    const data = await res.json();
-    document.getElementById("compteur").innerText = data.value;
+    await fetch(`https://api.countapi.xyz/set/${namespace}/${key}?value=${nouvelleValeur}`);
+    charger();
   }
 }
 
-charger();
-setInterval(charger, 2000); // actualise toutes les 2 secondes
-</script>
+document.getElementById("compteur").addEventListener("click", modifier);
 
-</body>
-</html>
-charger();
+initialiser();
+setInterval(charger, 2000);
 </script>
 
 </body>
