@@ -13,40 +13,23 @@ body {
   height: 100vh;
   font-family: Arial, sans-serif;
   color: white;
-  flex-direction: column;
 }
 
 #compteur {
-  font-size: 120px;
+  font-size: 150px;
   font-weight: bold;
-  margin: 20px;
-}
-
-button {
-  font-size: 30px;
-  padding: 15px 40px;
-  margin: 10px;
-  border: none;
-  border-radius: 10px;
   cursor: pointer;
   transition: 0.2s;
 }
 
-.plus { background-color: #27ae60; color: white; }
-.moins { background-color: #e74c3c; color: white; }
-
-button:hover {
+#compteur:hover {
   transform: scale(1.05);
 }
 </style>
 </head>
 <body>
 
-<div id="compteur">0</div>
-<div>
-  <button class="moins" onclick="modifier(-1)">-</button>
-  <button class="plus" onclick="modifier(1)">+</button>
-</div>
+<div id="compteur" onclick="modifier()">0</div>
 
 <script>
 const namespace = "compteur-unique-987654321";
@@ -58,12 +41,25 @@ async function charger() {
   document.getElementById("compteur").innerText = data.value || 0;
 }
 
-async function modifier(val) {
-  const res = await fetch(`https://api.countapi.xyz/update/${namespace}/${key}?amount=${val}`);
-  const data = await res.json();
-  document.getElementById("compteur").innerText = data.value;
+async function modifier() {
+  const nouvelleValeur = prompt("Entrer la nouvelle valeur du compteur :");
+  if (nouvelleValeur !== null && !isNaN(nouvelleValeur)) {
+    const currentRes = await fetch(`https://api.countapi.xyz/get/${namespace}/${key}`);
+    const currentData = await currentRes.json();
+    const difference = nouvelleValeur - (currentData.value || 0);
+
+    const res = await fetch(`https://api.countapi.xyz/update/${namespace}/${key}?amount=${difference}`);
+    const data = await res.json();
+    document.getElementById("compteur").innerText = data.value;
+  }
 }
 
+charger();
+setInterval(charger, 2000); // actualise toutes les 2 secondes
+</script>
+
+</body>
+</html>
 charger();
 </script>
 
